@@ -1,0 +1,2 @@
+-- Optional startup script
+-- Tables are created by Flask automatically.

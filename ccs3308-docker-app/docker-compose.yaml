@@ -1,0 +1,44 @@
+name: ccs3308-app
+services:
+  db:
+    image: postgres:16
+    container_name: ccs3308-db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [app-net]
+    restart: unless-stopped
+
+  web:
+    build: ./app
+    container_name: ccs3308-web
+    environment:
+      DB_HOST: db
+      DB_NAME: app
+      DB_USER: app
+      DB_PASSWORD: app
+      DB_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    networks: [app-net]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  app-net:
